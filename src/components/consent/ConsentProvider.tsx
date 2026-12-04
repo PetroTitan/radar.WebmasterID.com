@@ -14,6 +14,8 @@ import {
   clearConsent,
   readConsent,
   writeConsent,
+  STORAGE_KEY,
+  hasGlobalOptOutSignal,
   type ConsentState,
 } from "@/lib/consent";
 
@@ -42,11 +44,22 @@ const ConsentContext = createContext<ConsentContextValue | null>(null);
 export function ConsentProvider({ children }: { readonly children: ReactNode }) {
   const [state, setState] = useState<ConsentState>(DEFAULT_CONSENT);
 
-  useEffect(() => {
-    setState(readConsent());
-  }, []);
-
   const apply = useCallback((next: ConsentState) => {
+    if (hasGlobalOptOutSignal()) next = { ...next, grants: { necessary: true, analytics: false } };
+    const granted = next.decided && next.grants.analytics;
+    const tags = document.querySelectorAll<HTMLScriptElement>('script[data-wmid="wm_vodmq44les0n0q40"]');
+    for (const tag of tags) {
+      tag.dataset.wmidAnalytics = granted ? "on" : "off";
+      tag.dataset.wmidEngagement = granted ? "on" : "off";
+    }
+    document.dispatchEvent(new CustomEvent("webmasterid:engagement-consent", { detail: { siteId: "wm_vodmq44les0n0q40", granted } }));
+    if (!granted) {
+      try { localStorage.removeItem("wmid:av:v1"); } catch { /* blocked storage */ }
+      for (const key of ["wmid:as:v1", "wmid:as:last:v1", "wmid_pending_conversions_v1"]) {
+        try { sessionStorage.removeItem(key); } catch { /* blocked storage */ }
+      }
+      if (tags.length) window.location.reload();
+    }
     setState(next);
     if (typeof window !== "undefined") {
       window.dispatchEvent(
@@ -54,6 +67,13 @@ export function ConsentProvider({ children }: { readonly children: ReactNode }) 
       );
     }
   }, []);
+
+  useEffect(() => {
+    apply(readConsent());
+    const sync = (event: StorageEvent) => { if (event.key === STORAGE_KEY || event.key === null) apply(readConsent()); };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, [apply]);
 
   const acceptAnalytics = useCallback(() => {
     apply(writeConsent(true));

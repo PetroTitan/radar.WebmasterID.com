@@ -20,6 +20,12 @@
 
 export const STORAGE_KEY = "radar-consent-v1" as const;
 
+export function hasGlobalOptOutSignal(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return navigator.doNotTrack === "1" || navigator.doNotTrack === "yes" ||
+    (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
+}
+
 export type ConsentCategory = "necessary" | "analytics";
 
 export interface ConsentState {

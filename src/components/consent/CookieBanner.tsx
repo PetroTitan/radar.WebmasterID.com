@@ -55,7 +55,7 @@ export function CookieBanner() {
               />
               <CategoryRow
                 title="Analytics"
-                description="Anonymised page-view aggregation via WebmasterID. Off by default."
+                description="Visits, interactions and active time via WebmasterID, with pseudonymous browser and session identifiers. Off by default; browser privacy signals are respected."
                 enabled={false}
               />
               <p className="text-xs text-ink-500">
