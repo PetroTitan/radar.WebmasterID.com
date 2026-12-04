@@ -6,7 +6,7 @@ import { buildPageMetadata } from "@/lib/metadata";
 import { breadcrumbJsonLd } from "@/lib/seo";
 
 const PAGE_PATH = "/privacy";
-const LAST_UPDATED = "2026-05-20";
+const LAST_UPDATED = "2026-12-04";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Privacy and cookies",
@@ -43,9 +43,10 @@ export default function PrivacyPage() {
           </h2>
           <p className="mt-5 text-[0.9375rem] leading-relaxed text-ink-700">
             When you grant analytics consent, Radar loads the WebmasterID
-            tracker. It records aggregated, anonymised page-view events —
-            which page was viewed, when, the referrer if any, and basic
-            user-agent information. We do not store IP addresses, set
+            tracker. It records visits, interactions and active time while
+            a page is visible and focused. Events include the page, time,
+            referrer if any, basic user-agent information and pseudonymous
+            browser and session identifiers. We do not store IP addresses, set
             advertising identifiers, or fingerprint your device.
           </p>
           <p className="mt-4 text-[0.9375rem] leading-relaxed text-ink-700">
@@ -83,7 +84,7 @@ export default function PrivacyPage() {
             Cookies and local storage
           </h2>
           <p className="mt-5 text-[0.9375rem] leading-relaxed text-ink-700">
-            Radar stores one item in your browser&apos;s local storage: your
+            Radar stores your choice in your browser&apos;s local storage: your
             cookie preference itself (under the key{" "}
             <span className="rounded bg-surface-subtle px-1.5 py-0.5 font-mono text-[0.85em] text-ink-700">
               radar-consent-v1
@@ -93,10 +94,11 @@ export default function PrivacyPage() {
             and never sent to the server.
           </p>
           <p className="mt-4 text-[0.9375rem] leading-relaxed text-ink-700">
-            The WebmasterID tracker, when loaded, may set its own
-            short-lived identifier as documented on its own privacy
-            page. That identifier is created only after you grant
-            analytics consent.
+            After analytics consent, WebmasterID stores a pseudonymous
+            visitor identifier in local storage and a session identifier,
+            last activity time and pending delivery state in session storage.
+            These analytics entries are removed when you withdraw consent.
+            Do Not Track and Global Privacy Control disable measurement.
           </p>
         </section>
 

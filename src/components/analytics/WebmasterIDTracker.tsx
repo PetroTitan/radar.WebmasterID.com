@@ -31,6 +31,8 @@ export function WebmasterIDTracker() {
       strategy="afterInteractive"
       data-wmid={WMID_SITE_ID}
       data-endpoint={WMID_ENDPOINT}
+      data-wmid-analytics="on"
+      data-wmid-engagement="on"
     />
   );
 }
